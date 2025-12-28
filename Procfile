@@ -1,0 +1,1 @@
+web: gunicorn booth_site.wsgi --log-file -
