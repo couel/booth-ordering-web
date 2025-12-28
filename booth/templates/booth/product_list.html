@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href = "{% static 'booth/style.css' %}">
+    <title>Booth Products</title>
+</head>
+<body class = "bos-body">
+    <div class = "bos-layout">
+        <header class = "bos-header">
+            <div class = "bos-header-content">
+                <h1 class = "bos-title">Booth Ordering System</h1>
+                <p class = "bos-user-line">
+                    Welcome, <strong class = "bos-user-name">{{ customer.name }}</strong>
+                </p>
+                <nav class = "bos-nav">
+                    <a href = "{% url 'booth:cart' %}" class = "bos-nav-link bos-link">View Cart</a>
+                    <a href = "{% url 'booth:order_history' %}" class = "bos-nav-link bos-link">Order History</a>
+                    <a href = "{% url 'booth:owner_list' %}" class = "bos-nav-link bos-link">Owner Dashboards</a>
+                    <a href = "{% url 'booth:reset_system' %}" class = "bos-nav-link bos-link">Reset Sample Data</a>
+                </nav>
+            </div>
+        </header>
+
+        <main class = "bos-main">
+            <section class = "bos-section">
+                <div class = "bos-section-header">
+                    <h2 class = "bos-section-title">Available Products</h2>
+                </div>
+                <div class = "bos-section-content">
+                    {% if products %}
+                        <div class = "bos-table-wrapper">
+                            <table class = "bos-table">
+                                <thead class = "bos-table-head">
+                                    <tr class = "bos-table-row bos-table-row-head">
+                                        <th class = "bos-table-header bos-th-id">ID</th>
+                                        <th class = "bos-table-header bos-th-name">Name</th>
+                                        <th class = "bos-table-header bos-th-booth">Booth</th>
+                                        <th class = "bos-table-header bos-th-price">Price (SAR)</th>
+                                        <th class = "bos-table-header bos-th-stock">Stock</th>
+                                        <th class = "bos-table-header bos-th-action">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class = "bos-table-body">
+                                    {% for p in products %}
+                                        <tr class = "bos-table-row bos-table-row-body">
+                                            <td class = "bos-table-data bos-td-id">{{ p.productID }}</td>
+                                            <td class = "bos-table-data bos-td-name">{{ p.name }}</td>
+                                            <td class = "bos-table-data bos-td-booth">{{ p.boothName }}</td>
+                                            <td class = "bos-table-data bos-td-price">{{ p.price }}</td>
+                                            <td class = "bos-table-data bos-td-stock">{{ p.stock }}</td>
+                                            <td class = "bos-table-data bos-td-action">
+                                                <a href = "{% url 'booth:add_to_cart' p.productID %}" class = "bos-btn bos-btn-primary bos-btn-sm">Add to Cart</a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class = "bos-empty-state">
+                            <p class = "bos-empty-text">No products available.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

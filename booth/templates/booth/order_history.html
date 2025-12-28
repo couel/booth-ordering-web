@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ customer.name }}'s Order History</title>
+    <link rel = "stylesheet" href = "{% static 'booth/style.css' %}">
+</head>
+<body class = "bos-body">
+<div class = "bos-layout">
+    <!-- Header -->
+    <header class = "bos-header">
+        <div class = "bos-header-content">
+            <div class = "bos-header-top">
+                <div class = "bos-header-title-group">
+                    <h1 class = "bos-title">Order History</h1>
+                    <p class = "bos-user-greeting">Welcome back, <strong class = "bos-user-name"> {{ customer.name }}</strong></p>
+                </div>
+                <nav class = "bos-nav bos.nav-history">
+                    <a href = "{% url 'booth:product_list' %}" class = "bos-btn bos-btn-text"> ← Back to Products</a>
+                    <a href = "{% url 'booth:cart' %}" class = "bos-btn bos-btn-secondary">View Cart</a>
+                </nav>
+            </div>
+            <div class = "bos-stats-bar">
+                <div class = "bos-stat">
+                    <span class = "bos-stat-label">Total Orders</span>
+                    <span class = "bos-stat-value">{{ orders | length }}</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class = "bos-main bos-main-history">
+        {% if orders %}
+        <div class = "bos-orders-container">
+            <div class = "bos-section-title">
+                <h2 class = "bos-section-title">Your Order History</h2>
+                <p class = "bos-section-subtitle">All your past and current orders</p>
+            </div>
+            <div class = "bos-orders-list">
+                {% for order in orders %}
+                <div class = "bos-order-card">
+                    <div clas = "bos-order-header">
+                        <div class = "bos-order-badge">
+                            <span class = "bos-order-id">#{{ order.orderID }}</span>
+                            <span class = "bos-order-status bos-status-{{ order.status | lower | default:'Pending' }}">{{ order.status | default:'Pending' }}</span>
+                        </div>
+                        <div class = "bos-order-meta">
+                            <div class = "bos-meta-item">
+                                <span class = "bos-meta-label">Booth</span>
+                                <span class = "bos-meta-value">{{ order.boothName }}</span>
+                            </div>
+                            <div class = "bos-meta-item">
+                                <span class = "bos-meta-label">Total</span>
+                                <span class = "bos-meta-value bos-total-amount">{{ order.getTotal }} SAR</span>
+                            </div>
+                            <div class = "bos-meta-item">
+                                <span class = "bos-meta-label">Items</span>
+                                <span class = "bos-meta-value">{{order.items | length }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <details class = "bos-order-details">
+                        <summary class = "bos-order-summary">
+                            <span class = "bos-summary-text">View Order Details</span>
+                            <span class = "bos-summary-icon">▼</span>
+                        </summary>
+                        <div class = "bos-order-content">
+                            <div class = "bos-order-items-section">
+                                <h3 class = "bos-items-title">Order Items</h3>
+                                <div class = "bos-table-wrapper bos-table-items">
+                                    <table class = "bos-table bos-table-compact">
+                                        <thead class = "bos-table-head">
+                                            <tr class = "bos-table-row bos-table-row-head">
+                                                <th class = "bos-table-header">Product ID</th>
+                                                <th class = "bos-table-header">Quantity</th>
+                                                <th class = "bos-table-header">Unit Price</th>
+                                                <th class = "bos-table-header">Line Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class = "bos-table-body">
+                                            {% for item in order.items %}
+                                            <tr class = "bos-table-row bos-table-row-body">
+                                                <td class = "bos-table-data">{{ item.productID }}</td>
+                                                <td class = "bos-table-data">{{ item.quantity }}</td>
+                                                <td class = "bos-table-data">{{ item.unitPrice }} SAR</td>
+                                                <td class = "bos-table-data bos-item-total">{{ item.getLineTotal }} SAR</td>
+                                            </tr>
+                                            {% endfor %}
+                                            <tr class = "bos-table-row bos-table-row-total">
+                                                <td class = "bos-table-data" colspan = "3"><strong>Order Total</strong></td>
+                                                <td class = "bos-table-data bos-order-total"><strong>{{ order.getTotal }} SAR</strong></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class = "bos-empty-state bos-empty-state-centered">
+            <div class = "bos-empty-icon">📦</div>
+            <h2 class = "bos-empty-title">No Orders Yet</h2>
+            <p class = "bos-empty-text">You havn't placed any orders yet.</p>
+            <a href = "{% url 'booth:product_list' %}" class = "bos-btn bos-btn-primary">Browse Products</a>
+        </div>
+        {% endif %}
+    </main>
+</div>
+    
+</body>
+</html>

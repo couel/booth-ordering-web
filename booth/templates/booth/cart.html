@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ customer.name }}'s Cart</title>
+    <link rel="stylesheet" href="{% static 'booth/style.css' %}">
+</head>
+<body class = "bos-body">
+<div class = "bos-layout">
+
+    <!-- Header -->
+    <header class = "bos-header">
+        <div class = "bos-header-content">
+            <div class = "bos-header-top">
+                <div class = "bos-header-title-group">
+                    <h1 class = "bos-title">Shopping Cart</h1>
+                    <p class = "bos-cart-greeting">
+                        Cart for <strong class="bos-user-name">{{ customer.name }}</strong>
+                    </p>
+                </div>
+                <nav class="bos-nav bos-nav-cart">
+                    <a href="{% url 'booth:product_list' %}" class="bos-btn bos-btn-text">← Continue Shopping</a>
+                    <a href="{% url 'booth:order_history' %}" class="bos-btn bos-btn-text">View Orders</a>
+                </nav>
+            </div>
+            {% if items %}
+            <div class="bos-cart-summary">
+                <div class="bos-summary-item">
+                    <span class="bos-summary-label">Items in Cart</span>
+                    <span class="bos-summary-value">{{ items|length }}</span>
+                </div>
+                <div class="bos-summary-item">
+                    <span class="bos-summary-label">Total Amount</span>
+                    <span class="bos-summary-value">{{ total }} SAR</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class = "bos-main bos-main-cart">
+        {% if items %}
+            <section class = "bos-section bos-section-cart">
+                <div class = "bos-section-header">
+                    <h2 class = "bos-section-title">Cart Items</h2>
+                    <div class = "bos-section-actions">
+                        <a href = "{% url 'booth:product_list' %}" class = "bos-btn bos-btn-text bos-btn-add">
+                            + Add More Items
+                        </a>
+                    </div>
+                </div>
+
+                <div class = "bos-cart-container">
+                    <div class = "bos-table-wrapper bos-cart-table-wrapper">
+                        <table class = "bos-table bos-cart-table">
+                            <thead class = "bos-table-head">
+                                <tr class = "bos-table-row bos-table-row-head">
+                                    <th class = "bos-table-header bos-th-product">Product ID</th>
+                                    <th class = "bos-table-header bos-th-quantity">Quantity</th>
+                                    <th class = "bos-table-header bos-th-price">Unit Price (SAR)</th>
+                                    <th class = "bos-table-header bos-th-total">Line Total (SAR)</th>
+                                </tr>
+                            </thead>
+                            <tbody class = "bos-table-body">
+                                {% for item in items %}
+                                    <tr class = "bos-table-row bos-table-row-body bos-cart-item">
+                                        <td class = "bos-table-data bos-td-product">
+                                            <div class = "bos-product-info">
+                                                <span class = "bos-product-id">{{ item.productID }}</span>
+                                            </div>
+                                        </td>
+                                        <td class = "bos-table-data bos-td-quantity">
+                                            <div class = "bos-quantity-display">
+                                                <span class = "bos-quantity-value">{{ item.quantity }}</span>
+                                            </div>
+                                        </td>
+                                        <td class = "bos-table-data bos-td-price">
+                                            <span class = "bos-price-value">{{ item.unitPrice }}</span>
+                                        </td>
+                                        <td class = "bos-table-data bos-td-total">
+                                            <span class = "bos-line-total">{{ item.getLineTotal }}</span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class = "bos-table-foot">
+                                <tr class = "bos-table-row bos-table-row-summary">
+                                    <td class = "bos-table-data bos-td-summary" colspan = "3">
+                                        <div class = "bos-summary-label">Cart Total</div>
+                                        <div class = "bos-summary-note">Simple total for everything in your cart</div>
+                                    </td>
+                                    <td class = "bos-table-data bos-td-total-amount">
+                                        <div class = "bos-total-amount">{{ total }}</div>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class = "bos-cart-actions">
+                        <div class = "bos-action-group">
+                            <a href = "{% url 'booth:product_list' %}" class = "bos-btn bos-btn-secondary bos-btn-continue">
+                                ← Continue Shopping
+                            </a>
+                            <a href = "{% url 'booth:checkout' %}" class = "bos-btn bos-btn-primary bos-btn-checkout">
+                                Go to Checkout →
+                            </a>
+                        </div>
+                        <div class = "bos-checkout-note">
+                            <p class = "bos-note-text">
+                                You can still review and edit your order on the next page.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        {% else %}
+            <section class = "bos-section bos-section-empty-cart">
+                <div class = "bos-empty-state bos-empty-state-cart">
+                    <div class = "bos-empty-icon">🛒</div>
+                    <h2 class = "bos-empty-title">Your Cart is Empty</h2>
+                    <p class = "bos-empty-text">
+                        You havent added any items to your cart yet.
+                        Browse products to find something you'll like!
+                    </p>
+                    <div class = "bos-empty-actions">
+                        <a href = "{% url 'booth:product_list' %}" class = "bos-btn bos-btn-primary bos-btn-large">
+                            Browse Products
+                        </a>
+                        <a href = "{% url 'booth:order_history' %}" class = "bos-btn bos-btn-text">
+                            View Past Orders
+                        </a>
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+    </main>
+</div>                   
+
+</body>
+</html>

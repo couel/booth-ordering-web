@@ -1,0 +1,202 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ owner.name }} Dashboard</title>
+  <link rel="stylesheet" href="{% static 'booth/style.css' %}">
+</head>
+
+<body class = "bos-body">
+  <div class = "bos-layout">
+
+    <header class = "bos-header">
+      <div class = "bos-header-content">
+        <div class = "bos-header-top">
+          <div class = "bos-header-title-group">
+            <h1 class = "bos-title"> {{ owner.name }} - Dashboard</h1>
+            <p class = "bos-dashboard-summary">
+              <span class = "bos-summary-item"><strong>Total sales:</strong> {{ total_sales }} SAR</span>
+              <span class = "bos-summary-item"><strong>Booth:</strong> {{ owner_booth }} </span>
+            </p>
+          </div>
+          <nav class = "bos-nav bos-nav-dashboard">
+            <a href = "{% url 'booth:owner_list' %}" class = "bos-nav-link"> ← Back to Owners</a>
+            <a href = "{% url 'booth:product_list' %}" class = "bos-nav-link">Back to Products</a>
+            <a href = "{% url 'booth:order_history' %}" class = "bos-nav-link">View Order History</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+    
+    <main class = "bos-main bos-main-dashboard">
+
+      <!-- Pending queue -->
+      <section class = "bos-section bos-section-queue">
+        <div class = "bos-sectiono-header">
+          <h2 class = "bos-section-title">
+            Pending Orders Queue ({{ owner_booth }})
+          </h2>
+          <div class = "bos-section-badge">{{ pending_queue | length }}</div>
+        </div>
+
+        <div class = "bos-section-content">
+          {% if pending_queue %}
+            <div class = "bos-queue-container">
+              <p class = "bos-queue-count"><strong>Queue length:</strong> {{ pending_queue | length }} order {{ pending_queue | length | pluralize }}</p>
+              <ol class = "bos-list bos-list-queue">
+                {% for oid in pending_queue %}
+                  <li class = "bos-queue-item">
+                    <span class = "bos-queue-id">Order ID: {{ oid }}</span>
+                    <span class = "bos-queue-status">Pending</span>
+                  </li>
+                {% endfor %}
+              </ol>
+            </div>
+          {% else %}
+            <div class = "bos-empty-state">
+              <p class = "bos-empty-text">No pending orders in queue.</p>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+      
+      
+      <!-- Products table -->
+      <section class = "bos-section bos-section-products">
+        <div class = "bos-section-header">
+          <h2 class = "bos-section-title">Products Management</h2>
+        </div>
+        
+        <div class = "bos-section-content">
+          {% if products %}
+            <div class = "bos-table-wrapper">
+              <table class = "bos-table bos-table-products">
+                <thead class = "bos-table-head">
+                  <tr class = "bos-table-row bos-table-row-head">
+                    <th class = "bos-table-header bos-th-id">ID</th>
+                    <th class = "bos-table-header bos-th-name">Name</th>
+                    <th class = "bos-table-header bos-th-booth">Booth</th>
+                    <th class = "bos-table-header bos-th-price">Price</th>
+                    <th class = "bos-table-header bos-th-stock">Stock</th>
+                    <th class = "bos-table-header bos-th-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class = "bos-table-body">
+                  {% for p in products %}
+                    <tr class = "bos-table-row bos-table-row-body">
+                      <td class = "bos-table-data bos-td-id"> {{ p.productID }} </td>
+                      <td class = "bos-table-data bos-td-name"> {{ p.name }} </td>
+                      <td class = "bos-table-data bos-td-booth"> {{ p.boothName }} </td>
+                      <td class = "bos-table-data bos-td-price"> {{ p.price }} </td>
+                      <td class = "bos-table-data bos-td-stock"> {{ p.stock }} </td>
+                      <td class = "bos-table-data bos-td-actions">
+                        <div class = "bos-action-group">
+                          <form class = "bos-form bos-form-inline bos-form-update" method = "POST" action = "{% url 'booth:owner_update_product' owner.ownerID p.productID %}">
+                            {% csrf_token %}
+                            <div class = "bos-form-grid">
+                              <input class = "bos-input bos-input-xs" name = "stock" placeholder="Stock" type = "number" min = "0">
+                              <input class = "bos-input bos-input-xs" name = "price" placeholder="Price" type = "number" step = "0.01" min = "0">
+                              <button type = "submit" class = "bos-btn bos-btn-primary bos-btn-xxs">Update</button>
+                            </div>
+                          </form>
+                     
+                          <form class = "bos-form bos-form-inline" method = "POST" action = "{% url 'booth:owner_delete_product' owner.ownerID p.productID %}">
+                            {% csrf_token %}
+                            <button type = "submit" class = "bos-btn bos-btn-danger bos-btn-xxs bos-btn-block">Delete</button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class = "bos-empty-state">
+              <p class = "bos-empty-text">No products for this owner.</p>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    
+    
+    <!-- Add product -->
+      <section class = "bos-section bos-section-add-product">
+        <div class = "bos-section-header">
+          <h2 class = "bos-section-title">Add New Product</h2>
+        </div>
+        
+        <div class = "bos-section-content">
+          <form class = "bos-form bos-form-add-product" method = "POST" action = "{% url 'booth:owner_add_product' owner.ownerID %}">
+            {% csrf_token %}
+            <div class = "bos-form-grid bos-form-grid-add">
+              <input class = "bos-input" name = "name" placeholder = "Product name" required>
+              <input class = "bos-input" name = "boothName" placeholder = "Booth name" value = "{{ owner_booth }}" required>
+              <input class = "bos-input" name = "price" placeholder = "Price (SAR)" type = "number" step = "0.01" min = "0" required>
+              <input class = "bos-input" name = "stock" placeholder = "Stock" type = "number" min = "0" required>
+              <button type = "submit" class = "bos-btn bos-btn-primary bos-btn-add">Add Product</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    
+
+    <!-- Orders-->
+      <section class = "bos-section bos-section-orders">
+        <div class = "bos-section-header">
+          <h2 class = "bos-section-title">Orders Management</h2>
+          <p class = "bos-section-subtitle">Orders containing this owner's products</p>
+        </div>
+        
+        <div class = "bos-section-content">
+          {% if orders %}
+            <div class = "bos-orders-container">
+              <ul class = "bos-list bos-list-orders">
+                {% for order in orders %}
+                  <li class = "bos-order-card">
+                    <div class = "bos-order-header">
+                      <div class = "bos-order-meta">
+                        <span class = "bos-order-id"><strong>Order ID:</strong> {{ order.orderID }}</span>
+                        <span class = "bos-order-customer"><strong>Customer:</strong> {{ order.customerID }}</span>
+                        <span class = "bos-order-status bos-status-{{ order.status | lower }}"> {{ order.status }}</span>
+                        <span class = "bos-order-total"><strong>Total:</strong> {{ order.getTotal }} SAR</span>
+                      </div>
+
+                      <form class = "bos-form bos-form-process" method = "POST" action = "{% url 'booth:owner_process_order' owner.ownerID order.orderID %}">
+                        {% csrf_token %}
+                        <button type = "submit" class = "bos-btn bos-btn-secondary bos-btn-sm">Mark as Proceed</button>
+                      </form>
+                    </div>
+                    
+                    <details class = "bos-order-details">
+                      <summary clas = "bos-order-summary"> View Items</summary>
+                      <div class = "bos-order-items">
+                        <ul class = "bos-list bos-list-items">
+                          {% for item in order.items %}
+                            <li class = "bos-order-items">
+                              <span class = "bos-item-product"><strong>Product:</strong>{{ item.productID }}</span>
+                              <span class = "bos-item-quantity"><strong>Quantity:</strong>{{ item.quantity }}</span>
+                              <span class = "bos-item-price"><strong>Unit Price:</strong>{{ item.unitPrice }} SAR</span>
+                              <span class = "bos-item-total"><strong>Line Total:</strong>{{ item.getLineTotal }} SAR</span>
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      </div>
+                    </details>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% else %}
+            <div class = "bos-empty-state">
+              <p class = "bos-empty-text">No orders yet.</p>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booth Owners</title>
+    <link rel = "stylesheet" href = "{% static 'booth/style.css' %}">
+</head>
+<body class = "bos-body">
+    <div class = "bos-layout">
+        <header class = "bos-header">
+            <div class = "bos-header-content bos-header-content-compact">
+                <div class = "bos-header-top">
+                    <h1 class = "bos-title bos-title-page">Booth Owners</h1>
+                    <div class = "bos-header-links">
+                        <a href = "{% url 'booth:product_list' %}" class = "bos-btn bos-btn-text bos-btn-back"> ← Back to Products</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <main class = "bos-main">
+            <div class = "bos-divider"></div>
+
+            <section class = "bos-section bos-section-owner-list">
+                <div class = "bos-section-content">
+                    {% if owners %}
+                        <div class = "bos-owner-list-wrapper">
+                            <ul class = "bos-owner-list">
+                                {% for owner in owners %}
+                                    <li class = "bos-owner-item">
+                                        <div class = "bos-owner-info">
+                                            <span class = "bos-owner-name">{{ owner.name }}</span>
+                                            <span class = "bos-owner-id">ID: {{ owner.ownerID }}</span>
+                                        </div>
+                                        <a href = "{% url 'booth:owner_dashboard' owner.ownerID %}" class = "bos-btn bos-btn-secondary bos-btn-dashboard">Open Dashboard</a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% else %}
+                        <div class = "bos-empty-state bos-empty-state-centered">
+                            <p class = "bos-emty-text">No owners found.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+        </main>
+    </div>
+<div class="bos-team-panel">
+  <h2 class="bos-team-title">Team IDs</h2>
+  <p class="bos-team-subtitle">Quick reference for our group IDs during the demo.</p>
+
+  <div class="bos-team-table-wrapper">
+    <table class="bos-team-table">
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Just edit these cells with your real IDs -->
+        <tr>
+            <td class="bos-team-name">AHAD ALQAHTANI</td>
+            <td class="bos-team-id">WA5225</td>
+        </tr>
+        <tr>
+            <td class="bos-team-name">HALA ALRASHEED</td>
+            <td class="bos-team-id">YA5027</td>
+        </tr>
+        <tr>
+            <td class="bos-team-name">FULWAH ALYAFIE</td>
+            <td class="bos-team-id">WA5289</td>
+        </tr>
+        <tr>
+            <td class="bos-team-name">MARYA BADAWI</td>
+            <td class="bos-team-id">XA5289</td>
+        </tr>
+        <tr>
+            <td class="bos-team-name">SARAH BAWARITH</td>
+            <td class="bos-team-id">YA5202</td>
+        </tr>
+        <tr>
+            <td class="bos-team-name">SHAIMA HUSSEIN</td>
+            <td class="bos-team-id">XA5325</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+    
+</body>
+</html>
